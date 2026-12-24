@@ -1,1 +1,1 @@
-"""Wizard Duel vision."""
+"""The artistic witch vision."""

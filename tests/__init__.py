@@ -1,1 +1,1 @@
-"""Wizard Duel tests."""
+"""The artistic witch tests."""

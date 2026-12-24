@@ -1,1 +1,1 @@
-"""Wizard Duel game."""
+"""The artistic witch game."""

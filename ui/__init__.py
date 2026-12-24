@@ -1,1 +1,1 @@
-"""Wizard Duel ui."""
+"""The artistic witch ui."""

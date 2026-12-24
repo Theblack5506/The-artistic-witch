@@ -1,1 +1,1 @@
-"""Wizard Duel graphics."""
+"""The artistic witch graphics."""

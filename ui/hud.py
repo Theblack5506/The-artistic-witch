@@ -8,7 +8,7 @@ from .spell_indicator import row
 
 def draw(s, app):
     b = app.match.round
-    text(s, "W I Z A R D    D U E L", 640, 30, 19)
+    text(s, "The artistic witch", 640, 30, 19)
     text(
         s,
         "TRAINING" if b.training else f"{max(0, ceil(60 - b.t)):02}",

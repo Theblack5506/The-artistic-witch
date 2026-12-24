@@ -25,7 +25,7 @@ def draw(s, app):
     for i in range(2):
         stickman.draw(s, i, Player(), app.now)
     text(s, "W A N D    A R E N A", 640, 65, 17, BLUE)
-    text(s, "WIZARD DUEL", 640, 141, 77)
+    text(s, "The artistic witch", 640, 141, 77)
     options(s, app.items, app.index, 240)
     text(
         s,

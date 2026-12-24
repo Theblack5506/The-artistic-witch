@@ -1,12 +1,12 @@
-# Wizard Duel
+# The artistic witch
 
-![A neon fireball meets a shield in Wizard Duel](check.png)
+![A neon fireball meets a shield in The artistic witch](check.png)
 
 A local two-player duel for one laptop webcam. Hold up a red marker for Ember or a blue one for Tide. Both players can move at once. The game runs offline and keeps camera frames in memory only.
 
 ## Start on Windows
 
-Open PowerShell in the extracted WizardDuel folder. With the dependencies installed, run `python main.py`. For a fresh environment with Python 3.11, use the following commands.
+Open PowerShell in the project folder containing main.py. With the dependencies installed, run `python main.py`. For a fresh environment with Python 3.11, use the following commands.
 
 ```powershell
 py -3.11 -m venv .venv

@@ -29,7 +29,7 @@ class App:
         pg.display.init()
         font.cache_clear()
         pg.font.init()
-        pg.display.set_caption("Wizard Duel")
+        pg.display.set_caption("The artistic witch")
         self.window = pg.display.set_mode((1280, 720), pg.RESIZABLE)
         self.canvas = pg.Surface((1280, 720))
         self.clock = pg.time.Clock()

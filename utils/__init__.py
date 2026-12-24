@@ -1,1 +1,1 @@
-"""Wizard Duel utils."""
+"""The artistic witch utils."""
