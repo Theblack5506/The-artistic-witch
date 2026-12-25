@@ -8,13 +8,18 @@ from vision.morphology import clean
 from tests.test_recognition import SHAPES, resample
 
 
-def simulate(first, second, samples=48, colors=((10, 10, 224), (240, 22, 9))):
+def simulate(first, second, samples=48, colors=((10, 10, 224), (240, 22, 9)), shaky=False):
     trackers = [Tracker(), Tracker()]
     events = [[], []]
     paths = [
         np.pad(resample(SHAPES[n], samples), ((6, 24), (0, 0)), mode="edge")
         for n in (first, second)
     ]
+    if shaky:
+        rng = np.random.default_rng(84)
+        for path in paths:
+            path[:] = path * 0.7 + rng.normal(0, 2, path.shape)
+            path[-26:] = path[-27] + rng.integers(-3, 4, (26, 2))
     for j, (a, b) in enumerate(zip(*paths)):
         frame = np.full((300, 540, 3), 74, np.uint8)
         cv2.circle(frame, tuple(np.int32(a + [48, 62])), 10, colors[0], -1)
@@ -27,6 +32,10 @@ def simulate(first, second, samples=48, colors=((10, 10, 224), (240, 22, 9))):
 
 
 class Tracking(unittest.TestCase):
+    def test_shaky_camera_strokes(self):
+        for a, b in [("Shield", "Lightning"), ("Fireball", "Shield")]:
+            self.assertEqual(simulate(a, b, 32, shaky=True), [[a], [b]])
+
     def test_fast_dim_markers(self):
         events = simulate("Fireball", "Shield", 24, ((21, 26, 65), (72, 34, 20)))
         self.assertEqual(events, [["Fireball"], ["Shield"]])

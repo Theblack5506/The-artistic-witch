@@ -9,7 +9,7 @@ def draw(s, t):
     text(s, "SPELLBOOK", 640, 87, 48)
     text(
         s,
-        "Hold the tip still. Trace one large shape, then pause for 0.35 seconds.",
+        "Trace one large shape, then hold the marker in view for half a second.",
         640,
         163,
         21,

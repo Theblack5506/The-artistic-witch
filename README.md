@@ -20,7 +20,7 @@ Python 3.13 also works in the development environment. A double click on Start.c
 
 1. Use Up, Down and Enter. Open Calibration under the lighting you will use for the demonstration. Hold matte red and blue caps at the ends of pencils. Avoid matching clothes and brightly colored objects behind you.
 2. The left mask should show the red tip in white. The right mask should show the blue tip. Select a setting with Up/Down and adjust with Left/Right. Raise a color threshold to suppress background objects or lower it if the tip disappears. Reduce minimum area if a small tip disappears. Increasing smoothing reduces jitter and rounds corners. Enter saves, Esc discards.
-3. Choose Training. Hold still at the starting point, draw a large shape in roughly one to two seconds, then hold the tip still for at least 0.35 s. Allow the gesture to finish before moving again. A triangle must return to its start. Trace the zigzag down like a wide Z with slanting strokes.
+3. Choose Training. Hold still at the starting point, draw a large shape in roughly one to two seconds, then hold the tip still for at least 0.5 s. Allow the gesture to finish before moving again. Finish circles and triangles near the starting point. Small gaps are fine. Trace the zigzag down like a wide Z with slanting strokes.
 4. Choose Play for a best-of-three match. Each player starts with 100 HP and 100 MP. Mana regenerates at 8 per second. After 60 seconds the higher HP wins. Ties replay the round. Enter continues after a round.
 
 | Spell | Gesture | P1 / P2 keys | Effect | Mana | Cooldown |

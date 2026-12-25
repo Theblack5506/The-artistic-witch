@@ -20,11 +20,16 @@ class Gesture:
                 self.points = list(self.recent)
                 self.recent.clear()
                 self.start = self.last = t
+                self.anchor = p
                 self.state = "DRAWING"
             return
+        # A trembling hand can keep adding samples forever. Only meaningful
+        # displacement should restart the end-of-stroke timer.
+        if dist(p, self.anchor) >= cfg["start"]:
+            self.anchor = p
+            self.last = t
         if dist(p, self.points[-1]) >= cfg["spacing"]:
             self.points.append(p)
-            self.last = t
         if t - self.last >= cfg["still"] or t - self.start >= cfg["duration"]:
             self.state = "FINISHED"
             result = self.points

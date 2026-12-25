@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 import numpy as np
+import cv2
 from config import settings as cfg
 from .features import analyze
 
@@ -25,29 +26,40 @@ def recognize(points):
         return Result(reason="Too small or narrow")
     closure = np.linalg.norm(p[-1] - p[0]) / np.linalg.norm(span)
     closed = closure <= cfg["closure"]
-    m, images, code, path, peaks = analyze(p, closed)
+    # Simplify relative to the drawing size so camera jitter doesn't create corners.
+    scale = max(span)
+    contour = p.astype(np.float32)
+    if len(p) >= 14:
+        contour[1:-1] = (p[:-2] + 2 * p[1:-1] + p[2:]) / 4
+    smooth = cv2.approxPolyDP(contour, 0.035 * scale, closed).reshape(-1, 2)
+    if len(smooth) < 3:
+        return Result(reason="Draw a wider shape")
+    m, images, code, _, _ = analyze(smooth, closed)
     m.update(closure=closure, length=np.linalg.norm(np.diff(p, axis=0), axis=1).sum())
-    zig = path[[0, *peaks, -1]]
+    zig = cv2.approxPolyDP(contour, 0.12 * scale, False).reshape(-1, 2)
     dx, dy = np.diff(zig, axis=0).T
     if closed:
-        if m["holes"] != 1 or m["solidity"] < 0.78:
+        hull = cv2.convexHull(contour)
+        triangle_area, _ = cv2.minEnclosingTriangle(hull)
+        triangle_fit = cv2.contourArea(hull) / max(1, triangle_area)
+        if m["holes"] != 1 or m["solidity"] < 0.76:
             reason = "Need one convex loop"
-        elif len(peaks) == 3 and 0.35 < m["circularity"] < 0.76:
+        elif triangle_fit > 0.79 and m["circularity"] > 0.30:
             reason = "Fireball"
         elif (
-            len(peaks) <= 1
+            len(cv2.approxPolyDP(hull, 0.055 * scale, True)) >= 5
             and m["circularity"] >= cfg["circle"]
-            and 0.66 < m["aspect"] < 1.52
+            and 0.52 < m["aspect"] < 1.92
         ):
             reason = "Shield"
         else:
             reason = "Check corners and roundness"
     elif (
-        2 <= len(peaks) <= 4
-        and abs(dy.sum()) > 125
-        and np.all(abs(dx) > 24)
+        4 <= len(zig) <= 6
+        and abs(dy.sum()) > 0.40 * scale
+        and np.all(abs(dx) > 0.13 * scale)
         and np.all(dx[1:] * dx[:-1] < 0)
-        and np.all(dy * np.sign(dy.sum()) > -15)
+        and np.all(dy * np.sign(dy.sum()) > -0.16 * scale)
     ):
         reason = "Lightning"
     else:

@@ -202,6 +202,8 @@ class App:
             name = tr.update(self.masks[i], self.stamp)
             if name and self.screen == S.BATTLE and not self.keys and not self.debug:
                 self.match.round.cast(i, name)
+                if name == "Unknown gesture":
+                    self.match.round.players[i].message = tr.result.reason
 
     def render(self, dt):
         s = self.canvas
