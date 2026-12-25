@@ -23,19 +23,33 @@ class Tracker:
 
     def update(self, mask, t):
         if t - self.last > settings["loss"]:
-            self.pos = None
+            self.pos = self.previous = None
             self.raw.clear()
             self.trail.clear()
             self.gesture = Gesture()
             self.gesture.state = "TRACKING_LOST"
             self.speed = 0
             self.direction = (0, 0)
-        p, self.area, self.labels = select(mask, self.pos)
-        if not p or (self.pos and dist(p, self.pos) > settings["jump"]):
+            self.area = 0
+        target = self.raw[-1] if self.raw else None
+        if self.previous and target:
+            # Extrapolate briefly across dropped frames without adding fake points.
+            lead = min(1.5, (t - self.last) / self.interval, 60 / max(1, dist(self.direction, (0, 0))))
+            target = tuple(x + lead * v for x, v in zip(target, self.direction))
+        p, area, self.labels = select(mask, target, self.area, settings["jump"])
+        if p is None:
             return
+        self.area = area
+        self.interval = max(0.001, t - self.last)
         self.raw.append(p)
         self.previous = self.pos
-        self.pos = tuple(map(int, np.mean(list(self.raw)[-cal["smooth"] :], axis=0)))
+        self.pos = p
+        if self.previous:
+            # Average small jitters but follow fast corners with minimal delay.
+            alpha = 2 / (cal["smooth"] + 1)
+            weight = min(1, dist(p, self.previous) / 18)
+            alpha += weight * (1 - alpha)
+            self.pos = tuple(round(x + alpha * (y - x)) for x, y in zip(self.previous, p))
         if self.previous:
             self.direction = tuple(a - b for a, b in zip(self.pos, self.previous))
             self.speed = dist(self.pos, self.previous) / max(0.001, t - self.last)
