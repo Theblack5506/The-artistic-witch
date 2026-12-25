@@ -32,6 +32,21 @@ def simulate(first, second, samples=48, colors=((10, 10, 224), (240, 22, 9)), sh
 
 
 class Tracking(unittest.TestCase):
+    def test_approach_then_remove_marker(self):
+        for name in ("Fireball", "Shield", "Lightning"):
+            tr = Tracker()
+            path = resample(SHAPES[name], 48) + [160, 90]
+            approach = np.linspace(path[0] - [130, 65], path[0], 14)
+            events = []
+            for j, point in enumerate([*approach, *path, *([None] * 24)]):
+                mask = np.zeros((300, 400), np.uint8)
+                if point is not None:
+                    cv2.circle(mask, tuple(np.int32(point)), 9, 255, -1)
+                event = tr.update(mask, j / 30)
+                if event:
+                    events.append(event)
+            self.assertEqual(events, [name])
+
     def test_shaky_camera_strokes(self):
         for a, b in [("Shield", "Lightning"), ("Fireball", "Shield")]:
             self.assertEqual(simulate(a, b, 32, shaky=True), [[a], [b]])

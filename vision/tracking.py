@@ -22,7 +22,8 @@ class Tracker:
         self.finished = -100
 
     def update(self, mask, t):
-        if t - self.last > settings["loss"]:
+        if self.pos is not None and t - self.last > settings["loss"]:
+            pending = self.gesture.points
             self.pos = self.previous = None
             self.raw.clear()
             self.trail.clear()
@@ -31,6 +32,9 @@ class Tracker:
             self.speed = 0
             self.direction = (0, 0)
             self.area = 0
+            if pending:
+                self.gesture.until = t + 0.22
+                return self.classify(pending, t)
         target = self.raw[-1] if self.raw else None
         if self.previous and target:
             # Extrapolate briefly across dropped frames without adding fake points.
@@ -38,6 +42,8 @@ class Tracker:
             target = tuple(x + lead * v for x, v in zip(target, self.direction))
         p, area, self.labels = select(mask, target, self.area, settings["jump"])
         if p is None:
+            if self.pos is None and t >= self.gesture.until:
+                self.gesture.state = "TRACKING_LOST"
             return
         self.area = area
         self.interval = max(0.001, t - self.last)
@@ -57,8 +63,11 @@ class Tracker:
         self.trail.append((t, self.pos))
         points = self.gesture.update(self.pos, t)
         if points:
-            self.gesture.state = "RECOGNIZING"
-            self.result = recognize(points)
-            self.finished = t
-            self.gesture.state = "COOLDOWN"
-            return self.result.spell or "Unknown gesture"
+            return self.classify(points, t)
+
+    def classify(self, points, t):
+        self.gesture.state = "RECOGNIZING"
+        self.result = recognize(points)
+        self.finished = t
+        self.gesture.state = "COOLDOWN"
+        return self.result.spell or "Unknown gesture"

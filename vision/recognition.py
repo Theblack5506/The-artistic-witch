@@ -15,6 +15,25 @@ class Result:
 
 
 def recognize(points):
+    result = classify(points)
+    if result.spell or len(points) < cfg["minimum"] + 2:
+        return result
+    # A player may move to the starting corner and draw without pausing.
+    # Retry only a near-closed loop that occupies most of the stroke.
+    p = np.asarray(points, float)
+    travel = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
+    early = np.flatnonzero(travel <= 0.42 * travel[-1])
+    start = int(np.argmin(np.linalg.norm(p[early] - p[-1], axis=1)))
+    if start and travel[start] >= cfg["start"]:
+        loop = p[start:]
+        if np.linalg.norm(loop[0] - loop[-1]) <= 0.19 * np.linalg.norm(np.ptp(loop, axis=0)):
+            retry = classify(loop)
+            if retry.spell in ("Fireball", "Shield"):
+                return retry
+    return result
+
+
+def classify(points):
     p = np.asarray(points, float)
     if len(p) < cfg["minimum"]:
         return Result(reason="Too few points")
